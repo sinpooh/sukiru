@@ -499,6 +499,7 @@ body.has-live .toast { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script src="bgm.js"></script>
+<script src="bgm-xmas.js"></script>
 <script>
 (() => {
   const STAGES = ["たまご", "ヒナ", "こども", "成竜"];
@@ -799,7 +800,8 @@ body.has-live .toast { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
   }
   const KNOWN_HEX = ["3fa36b", "d9642a", "3b7dd8", "c4479a", "7b5cd6", "d4a417", "2aa6a6", "c8443c", "5f7d2e", "8a6a4f", "4fb0e0", "e87a95", "8dbf3a", "4d5560", "233a73"];
   // seasonal field: the Christmas picture from December 1st to 25th
-  const fieldImg = () => { const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 25 ? "img/field-xmas.webp" : "img/field.webp"; };
+  const isXmas = () => { const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 25; };
+  const fieldImg = () => isXmas() ? "img/field-xmas.webp" : "img/field.webp";
   function dragonSVG(stage, color, cls = "dragon", streak = 0, shirt = 0) {
     const hex = String(color || "").replace("#", "").toLowerCase();
     const dark = `color-mix(in oklab, ${color} 62%, #000)`;
@@ -946,11 +948,14 @@ body.has-live .toast { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
   const bgmOn = () => { try { return localStorage.getItem("skiru-bgm") !== "off"; } catch (e) { return true; } };
   function setBgm(on) { try { localStorage.setItem("skiru-bgm", on ? "on" : "off"); } catch (e) {} }
   // the field music plays only while the field tab is open and the app is on screen
+  // December 1st to 25th: the Christmas tune instead of the usual one (same days as the Christmas field)
   function syncBgm() {
     if (!window.SkiruBGM) return;
     const want = tab === "all" && booted && !!S && bgmOn() && document.visibilityState === "visible";
-    if (want && !SkiruBGM.playing) { const c = ac(); if (c) SkiruBGM.start(c); }
-    else if (!want && SkiruBGM.playing) SkiruBGM.stop();
+    const xmas = isXmas() && window.SkiruBGMXmas, cur = xmas ? SkiruBGMXmas : SkiruBGM, other = xmas ? SkiruBGM : window.SkiruBGMXmas;
+    if (other && other.playing) other.stop();
+    if (want && !cur.playing) { const c = ac(); if (c) cur.start(c); }
+    else if (!want && cur.playing) cur.stop();
   }
   function playSfx(kind) {
     if (!sfxOn()) return; const c = ac(); if (!c) return;
@@ -1223,7 +1228,7 @@ body.has-live .toast { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
       ${genreCard}
       <section class="card"><h2>わたしの設定</h2>
         ${authUser ? `<p class="sub">ログイン中のアカウント：<b style="overflow-wrap:anywhere">${esc(authUser.email || "")}</b></p>` : ""}
-        <p class="sub">バージョン：12/2-1</p>
+        <p class="sub">バージョン：12/2-2</p>
         <label class="check-line"><input type="checkbox" id="set-bgm" ${bgmOn() ? "checked" : ""}> 原っぱでBGMを流す</label>
         <label class="check-line"><input type="checkbox" id="set-sfx" ${sfxOn() ? "checked" : ""}> 100点達成・進化の効果音を鳴らす</label>
         <label class="field">名前<input type="text" id="set-name" value="${esc(S.name)}"></label>

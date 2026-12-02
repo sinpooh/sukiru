@@ -798,6 +798,8 @@ body.has-live .toast { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
     return `hsl(${Math.round(h)} ${Math.round(Math.min(sat, .7) * 100)}% 74%)`;   // same color as the dragon, lighter
   }
   const KNOWN_HEX = ["3fa36b", "d9642a", "3b7dd8", "c4479a", "7b5cd6", "d4a417", "2aa6a6", "c8443c", "5f7d2e", "8a6a4f", "4fb0e0", "e87a95", "8dbf3a", "4d5560", "233a73"];
+  // seasonal field: the Christmas picture from December 1st to 25th
+  const fieldImg = () => { const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 25 ? "img/field-xmas.webp" : "img/field.webp"; };
   function dragonSVG(stage, color, cls = "dragon", streak = 0, shirt = 0) {
     const hex = String(color || "").replace("#", "").toLowerCase();
     const dark = `color-mix(in oklab, ${color} 62%, #000)`;
@@ -1221,7 +1223,7 @@ body.has-live .toast { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
       ${genreCard}
       <section class="card"><h2>わたしの設定</h2>
         ${authUser ? `<p class="sub">ログイン中のアカウント：<b style="overflow-wrap:anywhere">${esc(authUser.email || "")}</b></p>` : ""}
-        <p class="sub">バージョン：11/25-1</p>
+        <p class="sub">バージョン：12/2-1</p>
         <label class="check-line"><input type="checkbox" id="set-bgm" ${bgmOn() ? "checked" : ""}> 原っぱでBGMを流す</label>
         <label class="check-line"><input type="checkbox" id="set-sfx" ${sfxOn() ? "checked" : ""}> 100点達成・進化の効果音を鳴らす</label>
         <label class="field">名前<input type="text" id="set-name" value="${esc(S.name)}"></label>
@@ -1264,7 +1266,7 @@ body.has-live .toast { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
         <div class="steps">${steps}</div><small class="stname">${STAGES[st]}</small></div>`;
     }).join("");
     return `<section class="card field-card"><div class="field">
-        <img class="land" src="img/field.webp" alt="" aria-hidden="true">${field}</div>
+        <img class="land" src="${fieldImg()}" alt="" aria-hidden="true">${field}</div>
         <div class="field-head"><div class="fh-row"><h2>ドラゴンの原っぱ</h2><button class="mini bgm-btn" id="bgm-toggle" aria-pressed="${bgmOn()}">${bgmOn() ? "♪ BGM オン" : "BGM オフ"}</button></div><p class="sub">みんなのドラゴンが暮らしています。タップすると誰のドラゴンかわかります。</p></div></section>
       <section class="card"><h2>ドラゴン図鑑 <small class="count">${list.length}ひき</small></h2>
         <div class="tally">${STAGES.map((n, k) => `<span>${n} <b>${counts[k]}</b></span>`).join("")}</div>
